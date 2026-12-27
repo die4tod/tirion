@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>WearAll.id</title>
+<meta name="description" content="WearAll.id — Koleksi minimalis dengan potongan presisi dan bahan alami pilihan.">
+<style>html{background:#000}</style>
+<link rel="stylesheet" href="./tokens.css?v=26">
+<link rel="stylesheet" href="./styles.css?v=26">
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+
+<nav class="gnav" aria-label="Navigasi utama">
+  <div class="gnav-in">
+    <a class="brand" href="#top" aria-label="WearAll.id Beranda">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.2 5.5h2.6l2.6 9.6 3.1-9.6h3l3.1 9.6 2.6-9.6h2.6l-3.8 13h-2.8L12 9.2l-3.2 9.3H6l-3.8-13z"/>
+      </svg>
+      <span>WearAll.id</span>
+    </a>
+    <div class="gnav-links">
+      <a href="#baju">Baju</a>
+      <a href="#celana">Celana</a>
+      <a href="#set">Padu Padan</a>
+      <a href="#katalog">Katalog</a>
+    </div>
+    <div class="gnav-act">
+      <button type="button" class="icon-btn" id="openSizeGuideNav" aria-label="Panduan ukuran" title="Panduan ukuran">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v2"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="openBagBtn" aria-label="Buka tas belanja">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span class="bag-count" id="bagCount" aria-live="polite">0</span>
+      </button>
+      <button type="button" class="burger" id="burgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mnav" id="mobileNav" aria-label="Menu seluler">
+  <a href="#baju">Koleksi Baju</a>
+  <a href="#celana">Koleksi Celana</a>
+  <a href="#set">Padu Padan Set</a>
+  <a href="#katalog">Semua Katalog</a>
+  <a href="#mengapa">Tentang WearAll.id</a>
+</div>
+
+<main id="main">
+  <!-- 1. BLACK: Real-Time 3D WebGL Iridescent Liquid-Glass 'W' Hero -->
+  <section class="hero-glass sec-black" id="top" aria-label="WearAll.id">
+    <div class="glass-stage" id="glassStage">
+      <canvas class="glass-canvas" id="glassCanvas" aria-hidden="true"></canvas>
+      <div class="glass-horizon" id="glassHorizon" aria-hidden="true"></div>
+      <div class="glass-floor-glow" aria-hidden="true"></div>
+      <div class="glass-fallback" id="glassFallback" hidden aria-hidden="true">
+        <svg class="glass-fb-svg" viewBox="0 0 360 220" fill="none">
+          <defs>
+            <linearGradient id="fbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgb(var(--g-c1))"/>
+              <stop offset="50%" stop-color="#f5f7fa"/>
+              <stop offset="100%" stop-color="rgb(var(--g-c2))"/>
+            </linearGradient>
+            <linearGradient id="fbRef" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="rgb(var(--g-c1))" stop-opacity="0.32"/>
+              <stop offset="75%" stop-color="rgb(var(--g-c2))" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="fb-main" d="M36 68 C52 24, 72 26, 86 78 L112 138 C120 156, 134 156, 144 134 L172 68 C180 48, 192 48, 200 68 L224 134 C234 156, 248 156, 258 136 L284 74 C298 28, 316 28, 326 68" stroke="url(#fbGrad)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 68 C52 24, 72 26, 86 78 L112 138 C120 156, 134 156, 144 134 L172 68 C180 48, 192 48, 200 68 L224 134 C234 156, 248 156, 258 136 L284 74 C298 28, 316 28, 326 68" stroke="#ffffff" stroke-opacity="0.65" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 68 C52 24, 72 26, 86 78 L112 138 C120 156, 134 156, 144 134 L172 68 C180 48, 192 48, 200 68 L224 134 C234 156, 248 156, 258 136 L284 74 C298 28, 316 28, 326 68" stroke="url(#fbRef)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(0, 328) scale(1, -0.92)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="glass-bar">
+      <div class="glass-bar-in">
+        <div class="glass-brand-col">
+          <h1 class="glass-title"><span class="glass-brand-accent">WearAll.id</span></h1>
+        </div>
+        <p class="glass-desc">Potongan presisi &amp; serat alami pilihan, siap dipakai setiap hari.</p>
+        <div class="glass-cta-col">
+          <a class="glass-buy" href="#baju">Belanja <span aria-hidden="true">›</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GRAY: Koleksi Baju (White cards on grey ground) -->
+  <section class="sec sec-gray" id="baju">
+    <div class="wrap">
+      <div class="sec-top rv">
+        <header class="sec-head">
+          <p class="eyebrow">Atasan · 4 Model</p>
+          <h2 class="h-sec"><span>Koleksi Baju. </span><span class="t-soft">Jatuh rapi dari pagi sampai malam.</span></h2>
+        </header>
+        <a class="tlink" href="#katalog" data-jump-filter="baju">Filter semua baju</a>
+      </div>
+      <div class="pgrid" id="bajuGrid" aria-label="Daftar produk baju"></div>
+    </div>
+  </section>
+
+  <!-- 3. WHITE: Koleksi Celana (Grey cards on white ground) -->
+  <section class="sec sec-white" id="celana">
+    <div class="wrap">
+      <div class="sec-top rv">
+        <header class="sec-head">
+          <p class="eyebrow">Bawahan · 4 Model</p>
+          <h2 class="h-sec"><span>Koleksi Celana. </span><span class="t-soft">Siluet terukur yang tetap leluasa.</span></h2>
+        </header>
+        <a class="tlink" href="#katalog" data-jump-filter="celana">Filter semua celana</a>
+      </div>
+      <div class="pgrid" id="celanaGrid" aria-label="Daftar produk celana"></div>
+    </div>
+  </section>
+
+  <!-- 4. BLACK: Full-bleed Promo Banner (Padu Padan Set Baju + Celana) -->
+  <section class="sec-black glow-host promo" id="set">
+    <div class="wrap rv">
+      <p class="eyebrow">Padu Padan</p>
+      <h2 class="h-promo">Satu baju, satu celana.<br>Hemat Rp 120.000.</h2>
+      <p class="sub">Pilih kombinasi siap pakai atau campur sendiri di tas belanja — potongan set diterapkan otomatis.</p>
+
+      <div class="set-tabs" role="tablist" aria-label="Pilihan set padu padan">
+        <button type="button" class="set-tab" role="tab" aria-selected="true" data-set-idx="0">Set Kerja Santai</button>
+        <button type="button" class="set-tab" role="tab" aria-selected="false" data-set-idx="1">Set Akhir Pekan</button>
+        <button type="button" class="set-tab" role="tab" aria-selected="false" data-set-idx="2">Set Monokrom</button>
+      </div>
+
+      <div class="set-stage" id="setStage"></div>
+
+      <div class="set-cta">
+        <div class="set-price-wrap">
+          <span class="set-price-now" id="setPriceNow">Rp 858.000</span>
+          <span class="set-price-old" id="setPriceOld">Rp 978.000</span>
+        </div>
+        <button type="button" class="btn btn-lg btn-primary" id="addSetBtn">Tambah Set ke Tas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GRAY: Katalog Lengkap & Filter Interaktif -->
+  <section class="sec sec-gray" id="katalog">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <p class="eyebrow">Katalog Lengkap</p>
+        <h2 class="h-sec"><span>Semua baju dan celana. </span><span class="t-soft">Saring kategori atau urutkan harga.</span></h2>
+      </header>
+
+      <div class="filter-bar rv">
+        <div class="segmented" role="group" aria-label="Filter kategori">
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">Semua (8)</button>
+          <button type="button" class="seg-btn" data-filter="baju" aria-pressed="false">Baju (4)</button>
+          <button type="button" class="seg-btn" data-filter="celana" aria-pressed="false">Celana (4)</button>
+        </div>
+
+        <div class="filter-right">
+          <label class="sr" for="sortSelect">Urutkan produk</label>
+          <select id="sortSelect" class="sort-select" autocomplete="off">
+            <option value="featured">Urutan: Rekomendasi</option>
+            <option value="price-asc">Harga: Terendah</option>
+            <option value="price-desc">Harga: Tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pgrid" id="catalogGrid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 6. WHITE: Mengapa WearAll.id (Grey cards on white ground) -->
+  <section class="sec sec-white" id="mengapa">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <h2 class="h-sec"><span>Dibuat untuk sering dipakai. </span><span class="t-soft">Tiga standar di setiap potongnya.</span></h2>
+      </header>
+      <div class="why">
+        <article class="card rv">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M8 10l5-4h10l5 4-4 5-2-2v17H14V13l-2 2-4-5z"/>
+          </svg>
+          <div>
+            <h3 class="h-card">Potongan presisi</h3>
+            <p>Pola bahu dan lingkar pinggang dikalibrasi ulang agar pas untuk proporsi tubuh Asia tanpa perlu vermak.</p>
+          </div>
+        </article>
+        <article class="card rv" style="transition-delay:70ms">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="12"/><path d="M12 18c2-4 10-4 12 0M14 23c2.5-2 5.5-2 8 0"/>
+          </svg>
+          <div>
+            <h3 class="h-card">Serat alami pilihan</h3>
+            <p>Linen bernapas, katun 260gsm yang tidak menerawang, dan twill padat yang makin nyaman setelah dicuci.</p>
+          </div>
+        </article>
+        <article class="card rv" style="transition-delay:140ms">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M9 14h16l-4-4M27 22H11l4 4"/>
+          </svg>
+          <div>
+            <h3 class="h-card">Tukar ukuran 14 hari</h3>
+            <p>Kurang pas di badan? Ajukan tukar ukuran baju atau celana dalam 14 hari dengan penjemputan gratis.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 7. GRAY: Footer -->
+<footer class="foot sec-gray">
+  <div class="wrap">
+    <p>Harga sudah termasuk pajak. Potongan Rp 120.000 otomatis aktif saat membeli minimal 1 baju dan 1 celana dalam satu pesanan.</p>
+    <hr>
+    <div class="foot-cols">
+      <div>
+        <b>Belanja</b>
+        <a href="#baju">Koleksi Baju</a>
+        <a href="#celana">Koleksi Celana</a>
+        <a href="#set">Padu Padan Set</a>
+        <a href="#katalog">Semua Produk</a>
+      </div>
+      <div>
+        <b>Bantuan</b>
+        <button type="button" id="openSizeGuideFoot">Panduan Ukuran</button>
+        <a href="#mengapa">Tukar Ukuran 14 Hari</a>
+        <a href="#mengapa">Perawatan Bahan</a>
+      </div>
+      <div>
+        <b>Pesanan</b>
+        <button type="button" id="openBagFoot">Tas Belanja</button>
+        <a href="#set">Promo Set Baju &amp; Celana</a>
+      </div>
+      <div>
+        <b>WearAll.id</b>
+        <a href="#top">Kembali ke Atas</a>
+        <a href="#mengapa">Standar Kualitas</a>
+      </div>
+    </div>
+    <hr>
+    <div class="foot-bottom">
+      <span>© WearAll.id</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Quick-View / Size Picker Modal -->
+<div class="scrim" id="qvScrim" role="dialog" aria-modal="true" aria-labelledby="qvTitle" hidden>
+  <div class="scrim-bg" data-close-modal="qvScrim" aria-hidden="true"></div>
+  <div class="modal" data-sheet="qvScrim">
+    <div class="sheet-bar">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <button type="button" class="sheet-back" data-close-modal="qvScrim" aria-label="Kembali ke katalog">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5L5.5 8 10 12.5"/>
+        </svg>
+        <span>Kembali</span>
+      </button>
+      <button type="button" class="sheet-close" data-close-modal="qvScrim" aria-label="Tutup">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="modal-close" data-close-modal="qvScrim" aria-label="Tutup detail produk">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 4l8 8M12 4l-8 8"/>
+      </svg>
+    </button>
+    <div class="modal-scroll">
+      <div class="qv-grid">
+        <div class="qv-media">
+          <img id="qvImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="600" height="800">
+        </div>
+        <div class="qv-body">
+          <div>
+            <p class="eyebrow" id="qvEyebrow"></p>
+            <h2 class="h-card qv-title" id="qvTitle"></h2>
+          </div>
+          <p class="qv-price num" id="qvPrice"></p>
+          <p class="qv-spec" id="qvSpec"></p>
+
+          <div>
+            <div class="opt-label"><span>Warna</span><span id="qvColorName" class="hint"></span></div>
+            <div class="color-row" id="qvColors" role="radiogroup" aria-label="Pilih warna"></div>
+          </div>
+
+          <div>
+            <div class="opt-label">
+              <span id="qvSizeLabel">Ukuran</span>
+              <button type="button" id="qvSizeGuideBtn">Panduan ukuran ›</button>
+            </div>
+            <div class="size-row" id="qvSizes" role="radiogroup" aria-label="Pilih ukuran"></div>
+          </div>
+
+          <div class="qv-actions">
+            <button type="button" class="btn btn-lg btn-primary" id="qvAddBtn">Tambah ke Tas</button>
+            <p class="caption" style="text-align:center;margin:0">Stok tersedia · Pengiriman 1–2 hari kerja</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Size Guide Modal -->
+<div class="scrim scrim-top" id="sgScrim" role="dialog" aria-modal="true" aria-labelledby="sgTitle" hidden>
+  <div class="scrim-bg" data-close-modal="sgScrim" aria-hidden="true"></div>
+  <div class="modal" data-sheet="sgScrim" style="max-width:580px">
+    <div class="sheet-bar">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <button type="button" class="sheet-back" data-close-modal="sgScrim" aria-label="Kembali">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5L5.5 8 10 12.5"/>
+        </svg>
+        <span>Kembali</span>
+      </button>
+      <button type="button" class="sheet-close" data-close-modal="sgScrim" aria-label="Tutup">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="modal-close" data-close-modal="sgScrim" aria-label="Tutup panduan ukuran">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 4l8 8M12 4l-8 8"/>
+      </svg>
+    </button>
+    <div class="modal-scroll">
+      <div class="sg-wrap">
+        <p class="eyebrow">Panduan Ukuran</p>
+        <h2 id="sgTitle">Ukuran Baju &amp; Celana</h2>
+        <p class="small" style="color:var(--ink-2);margin:0">Semua ukuran dalam sentimeter (cm) dengan toleransi jahit 1 cm.</p>
+
+        <h3>Baju (Atasan)</h3>
+        <div class="sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Ukuran</th><th>Lebar Dada</th><th>Panjang Badan</th><th>Bahu</th></tr></thead>
+            <tbody>
+              <tr><td>S</td><td>52</td><td>68</td><td>45</td></tr>
+              <tr><td>M</td><td>55</td><td>70</td><td>47</td></tr>
+              <tr><td>L</td><td>58</td><td>72</td><td>49</td></tr>
+              <tr><td>XL</td><td>61</td><td>74</td><td>51</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Celana (Bawahan)</h3>
+        <div class="sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Ukuran</th><th>Lingkar Pinggang</th><th>Panjang Celana</th><th>Lebar Ujung</th></tr></thead>
+            <tbody>
+              <tr><td>28</td><td>74</td><td>99</td><td>21</td></tr>
+              <tr><td>30</td><td>79</td><td>101</td><td>22</td></tr>
+              <tr><td>32</td><td>84</td><td>103</td><td>23</td></tr>
+              <tr><td>34</td><td>89</td><td>104</td><td>24</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shopping Bag Drawer -->
+<div class="drawer-scrim" id="bagScrim" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+  <div class="scrim-bg" data-close-bag aria-hidden="true"></div>
+  <aside class="drawer">
+    <div class="drawer-head">
+      <h2 id="bagTitle">Tas Belanja</h2>
+      <button type="button" class="modal-close" style="position:static" data-close-bag aria-label="Tutup tas belanja">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="bagBody"></div>
+
+    <div class="drawer-foot" id="bagFoot" hidden>
+      <div class="sum-row"><span>Subtotal</span><span class="num" id="bagSub">Rp 0</span></div>
+      <div class="sum-row discount" id="bagDiscRow" hidden><span>Potongan Set Baju + Celana</span><span class="num" id="bagDisc">-Rp 120.000</span></div>
+      <div class="sum-row total"><span>Total</span><span class="num" id="bagTotal">Rp 0</span></div>
+      <button type="button" class="btn btn-lg btn-primary" style="width:100%;margin-top:14px" id="checkoutToggleBtn">Lanjut Pesan</button>
+
+      <form class="checkout-form" id="checkoutForm" hidden novalidate autocomplete="off">
+        <div>
+          <label class="label" for="custName">Nama penerima</label>
+          <input class="field" id="custName" name="wearall_name" type="text" placeholder="Contoh: Raka Pratama" required>
+          <p class="field-err" id="errName" hidden>Isi nama penerima terlebih dahulu.</p>
+        </div>
+        <div>
+          <label class="label" for="custPhone">Nomor WhatsApp</label>
+          <input class="field" id="custPhone" name="wearall_wa" type="tel" placeholder="08xxxxxxxxxx" required>
+          <p class="field-err" id="errPhone" hidden>Masukkan nomor WhatsApp yang valid.</p>
+        </div>
+        <div>
+          <label class="label" for="custAddr">Alamat pengiriman</label>
+          <input class="field" id="custAddr" name="wearall_addr" type="text" placeholder="Jalan, kecamatan, kota" required>
+          <p class="field-err" id="errAddr" hidden>Isi alamat pengiriman agar kurir dapat mengantar.</p>
+        </div>
+        <button type="submit" class="btn btn-lg btn-ink" style="width:100%">Konfirmasi Pesanan</button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js?v=26" defer></script>
+</body>
+</html>
