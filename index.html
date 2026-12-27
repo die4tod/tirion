@@ -6,9 +6,23 @@
 <meta name="theme-color" content="#000000">
 <title>WearAll.id</title>
 <meta name="description" content="WearAll.id — Koleksi minimalis dengan potongan presisi dan bahan alami pilihan.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=27">
+<link rel="canonical" href="https://wearall-id.die4who.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WearAll.id">
+<meta property="og:title" content="WearAll.id — Koleksi Baju &amp; Celana Minimalis">
+<meta property="og:description" content="Potongan presisi &amp; serat alami pilihan, siap dipakai setiap hari.">
+<meta property="og:url" content="https://wearall-id.die4who.workers.dev/">
+<meta property="og:image" content="https://wearall-id.die4who.workers.dev/images/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WearAll.id — Koleksi Baju &amp; Celana Minimalis">
+<meta name="twitter:description" content="Potongan presisi &amp; serat alami pilihan, siap dipakai setiap hari.">
+<meta name="twitter:image" content="https://wearall-id.die4who.workers.dev/images/og-preview.jpg">
 <style>html{background:#000}</style>
-<link rel="stylesheet" href="./tokens.css?v=26">
-<link rel="stylesheet" href="./styles.css?v=26">
+<link rel="stylesheet" href="./tokens.css?v=27">
+<link rel="stylesheet" href="./styles.css?v=27">
 </head>
 <body>
 <a class="skip" href="#main">Langsung ke konten</a>
@@ -206,8 +220,8 @@
             <path d="M9 14h16l-4-4M27 22H11l4 4"/>
           </svg>
           <div>
-            <h3 class="h-card">Tukar ukuran 14 hari</h3>
-            <p>Kurang pas di badan? Ajukan tukar ukuran baju atau celana dalam 14 hari dengan penjemputan gratis.</p>
+            <h3 class="h-card">Tukar ukuran mudah</h3>
+            <p>Kurang pas di badan? Anda dapat mengajukan tukar ukuran sesuai ketentuan yang berlaku selama label masih terpasang.</p>
           </div>
         </article>
       </div>
@@ -231,8 +245,8 @@
       <div>
         <b>Bantuan</b>
         <button type="button" id="openSizeGuideFoot">Panduan Ukuran</button>
-        <a href="#mengapa">Tukar Ukuran 14 Hari</a>
-        <a href="#mengapa">Perawatan Bahan</a>
+        <a href="#mengapa">Ketentuan Tukar Ukuran</a>
+        <button type="button" id="openCareGuideFoot">Perawatan Bahan</button>
       </div>
       <div>
         <b>Pesanan</b>
@@ -303,7 +317,7 @@
 
           <div class="qv-actions">
             <button type="button" class="btn btn-lg btn-primary" id="qvAddBtn">Tambah ke Tas</button>
-            <p class="caption" style="text-align:center;margin:0">Stok tersedia · Pengiriman 1–2 hari kerja</p>
+            <p class="caption" style="text-align:center;margin:0">Ketersediaan stok &amp; jadwal kirim dikonfirmasi saat pemesanan</p>
           </div>
         </div>
       </div>
@@ -370,6 +384,61 @@
   </div>
 </div>
 
+<!-- Material Care Guide Modal -->
+<div class="scrim scrim-top" id="careScrim" role="dialog" aria-modal="true" aria-labelledby="careTitle" hidden>
+  <div class="scrim-bg" data-close-modal="careScrim" aria-hidden="true"></div>
+  <div class="modal" data-sheet="careScrim" style="max-width:580px">
+    <div class="sheet-bar">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <button type="button" class="sheet-back" data-close-modal="careScrim" aria-label="Kembali">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5L5.5 8 10 12.5"/>
+        </svg>
+        <span>Kembali</span>
+      </button>
+      <button type="button" class="sheet-close" data-close-modal="careScrim" aria-label="Tutup">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="modal-close" data-close-modal="careScrim" aria-label="Tutup panduan perawatan bahan">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 4l8 8M12 4l-8 8"/>
+      </svg>
+    </button>
+    <div class="modal-scroll">
+      <div class="sg-wrap">
+        <p class="eyebrow">Perawatan Bahan</p>
+        <h2 id="careTitle">Cara Merawat Baju &amp; Celana</h2>
+        <p class="small" style="color:var(--ink-2);margin:0">Ikuti panduan singkat ini agar warna, serat, dan potongan tetap terjaga lebih lama.</p>
+        <div class="care-list">
+          <article class="care-item">
+            <h3>Linen &amp; Linen Blend</h3>
+            <p>Cuci dengan air dingin atau siklus lembut. Hindari pemutih dan mesin pengering panas; jemur di tempat teduh lalu setrika saat masih sedikit lembap.</p>
+          </article>
+          <article class="care-item">
+            <h3>Katun Combed 260gsm &amp; Katun Twill</h3>
+            <p>Balik bagian dalam sebelum dicuci dengan air dingin bersama warna senada. Jemur mendatar atau gantung di bagian bahu agar kerah tidak melar.</p>
+          </article>
+          <article class="care-item">
+            <h3>Rajut Halus (Fine-Knit)</h3>
+            <p>Gunakan laundry bag saat mencuci dengan mesin atau cuci tangan secara lembut. Jangan diperas kuat dan keringkan mendatar agar siluet tidak memanjang.</p>
+          </article>
+          <article class="care-item">
+            <h3>Wool-Blend (Celana Pleated)</h3>
+            <p>Disarankan cuci kering (dry clean) atau cuci tangan air dingin. Gantung mengikuti garis lipit dan gunakan steamer suhu rendah.</p>
+          </article>
+          <article class="care-item">
+            <h3>Selvedge Denim</h3>
+            <p>Cuci terpisah secara berkala dengan air dingin dalam posisi terbalik untuk menjaga warna indigo alami. Keringkan secara alami tanpa pengering panas.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Shopping Bag Drawer -->
 <div class="drawer-scrim" id="bagScrim" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
   <div class="scrim-bg" data-close-bag aria-hidden="true"></div>
@@ -399,22 +468,39 @@
         </div>
         <div>
           <label class="label" for="custPhone">Nomor WhatsApp</label>
-          <input class="field" id="custPhone" name="wearall_wa" type="tel" placeholder="08xxxxxxxxxx" required>
-          <p class="field-err" id="errPhone" hidden>Masukkan nomor WhatsApp yang valid.</p>
+          <input class="field" id="custPhone" name="wearall_wa" type="tel" placeholder="08xxxxxxxxxx atau +628xxxxxxxxxx" required>
+          <p class="field-err" id="errPhone" hidden>Masukkan nomor WhatsApp yang valid (contoh: 0812… atau +62812…).</p>
         </div>
         <div>
           <label class="label" for="custAddr">Alamat pengiriman</label>
           <input class="field" id="custAddr" name="wearall_addr" type="text" placeholder="Jalan, kecamatan, kota" required>
           <p class="field-err" id="errAddr" hidden>Isi alamat pengiriman agar kurir dapat mengantar.</p>
         </div>
-        <button type="submit" class="btn btn-lg btn-ink" style="width:100%">Konfirmasi Pesanan</button>
+        <button type="submit" class="btn btn-lg btn-ink" style="width:100%">Siapkan Pesanan WhatsApp</button>
       </form>
+
+      <div class="order-summary" id="orderSummary" hidden>
+        <div class="order-summary-head">
+          <span class="order-summary-title">Ringkasan Pesanan</span>
+          <span class="order-code num" id="orderCodeBadge">WA-000000</span>
+        </div>
+        <p class="order-notice" id="orderNotice"></p>
+        <a class="btn btn-lg btn-primary" id="waSendLink" href="#" target="_blank" rel="noopener" style="width:100%">Buka WhatsApp &amp; Kirim Pesanan</a>
+        <div class="order-summary-row">
+          <button type="button" class="btn btn-ghost" id="copyOrderBtn">Salin Detail</button>
+          <button type="button" class="btn btn-ghost" id="editOrderBtn">Ubah Data</button>
+        </div>
+        <button type="button" class="order-clear-btn" id="clearAfterOrderBtn">Selesai &amp; Kosongkan Tas</button>
+      </div>
     </div>
   </aside>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./app.js?v=26" defer></script>
+<script src="./js/data.js?v=27" defer></script>
+<script src="./js/bag.js?v=27" defer></script>
+<script src="./js/app.js?v=27" defer></script>
+<script src="./js/hero-3d.js?v=27" defer></script>
 </body>
 </html>
