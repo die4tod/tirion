@@ -7,12 +7,13 @@
   'use strict';
 
   const glassStage = document.getElementById('glassStage');
+  const snakeBox = document.getElementById('snakeBox') || glassStage;
   const glassCanvas = document.getElementById('glassCanvas');
   const glassFallback = document.getElementById('glassFallback');
 
   if (!glassStage || !glassCanvas) return;
 
-  const ART_SRC = './images/hero-sumie-w.jpg?v=31';
+  const ART_SRC = './images/hero-sumie-w.jpg?v=34';
 
   /* Exact warm rice-paper ground sampled from hero-sumie-w.jpg (#f1ece2) */
   const PAPER_RGB = [0.945, 0.925, 0.886];
@@ -78,7 +79,7 @@
   let rafId = 0;
   let glLost = false;
   let texReady = false;
-  let imgAspect = 1344 / 756;
+  let imgAspect = 1008 / 552;
 
   function mix3(p, q, u) {
     return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
@@ -141,7 +142,8 @@
   }
 
   const gl = glassCanvas.getContext('webgl', {
-    alpha: false,
+    alpha: true,
+    premultipliedAlpha: true,
     antialias: true,
     depth: false,
     powerPreference: 'default'
@@ -194,49 +196,45 @@
     void main() {
       float stageAspect = uCanvasSize.x / max(1.0, uCanvasSize.y);
 
-      /* Aspect-fit the 16:9 artwork inside the stage with clean breathing margin on all phones & desktop */
+      /* Fit tightly cropped 1008x552 Sumi-e W cleanly inside snakeBox with zero clipping */
       vec2 scale;
       if (stageAspect > uImgAspect) {
         scale = vec2(stageAspect / uImgAspect, 1.0);
       } else {
         scale = vec2(1.0, uImgAspect / stageAspect);
       }
-      /* Slight zoom-in on narrow portrait phones so the W fills the width dramatically without clipping */
-      float fitZoom = stageAspect < 1.05 ? 0.96 : 1.02;
-      vec2 uv = (vScreenUv - 0.5) * scale * fitZoom + 0.5;
+      vec2 uv = (vScreenUv - 0.5) * scale * 1.02 + 0.5;
 
       /* Subtle interactive pointer parallax */
-      uv -= uTilt * 0.012;
+      uv -= uTilt * 0.010;
 
       /* Subtle organic breathing & slither motion (strictly grounded at bottom valleys) */
-      float edgeSafe = smoothstep(0.02, 0.14, uv.x) * smoothstep(0.98, 0.86, uv.x)
-                     * smoothstep(0.02, 0.14, uv.y) * smoothstep(0.98, 0.86, uv.y);
-      float groundPin = 1.0 - smoothstep(0.68, 0.84, uv.y);
-      float bodyWaveX = sin(uv.y * 7.5 - uTime * 1.15) * 0.0022 * groundPin * edgeSafe * uMotion;
-      float bodyWaveY = sin(uv.x * 6.0 - uTime * 0.95) * 0.0026 * groundPin * edgeSafe * uMotion;
+      float edgeSafe = smoothstep(0.01, 0.08, uv.x) * smoothstep(0.99, 0.92, uv.x)
+                     * smoothstep(0.01, 0.08, uv.y) * smoothstep(0.99, 0.92, uv.y);
+      float groundPin = 1.0 - smoothstep(0.74, 0.90, uv.y);
+      float bodyWaveX = sin(uv.y * 7.5 - uTime * 1.15) * 0.0024 * groundPin * edgeSafe * uMotion;
+      float bodyWaveY = sin(uv.x * 6.0 - uTime * 0.95) * 0.0028 * groundPin * edgeSafe * uMotion;
 
-      /* Delicate localized flick on the left forked tongue */
-      float tongueMask = smoothstep(0.24, 0.15, uv.x) * smoothstep(0.10, 0.15, uv.x)
-                       * smoothstep(0.20, 0.27, uv.y) * smoothstep(0.39, 0.31, uv.y);
+      /* Delicate localized flick on the left forked tongue (tight-crop coords) */
+      float tongueMask = smoothstep(0.18, 0.08, uv.x) * smoothstep(0.01, 0.06, uv.x)
+                       * smoothstep(0.07, 0.14, uv.y) * smoothstep(0.30, 0.21, uv.y);
       float flickPulse = pow(max(0.0, sin(uTime * 0.85)), 12.0);
-      float tongueWaveY = sin(uTime * 18.0 + uv.x * 38.0) * 0.0042 * flickPulse * tongueMask * uMotion;
+      float tongueWaveY = sin(uTime * 18.0 + uv.x * 38.0) * 0.0048 * flickPulse * tongueMask * uMotion;
 
       vec2 suv = uv + vec2(bodyWaveX, bodyWaveY + tongueWaveY);
 
-      /* Seamless paper grain outside/around texture bounds */
-      float grain = (hash21(floor(vScreenUv * uCanvasSize * 0.6)) - 0.5) * 0.016;
-      vec3 paperBase = uPaper + vec3(grain);
+      /* Seamless rice-paper ground around outer feather edge */
+      vec3 paperBase = uPaper;
 
-      float inside = smoothstep(0.0, 0.035, suv.x) * smoothstep(1.0, 0.965, suv.x)
-                   * smoothstep(0.0, 0.035, suv.y) * smoothstep(1.0, 0.965, suv.y);
+      float inside = smoothstep(0.0, 0.025, suv.x) * smoothstep(1.0, 0.975, suv.x)
+                   * smoothstep(0.0, 0.025, suv.y) * smoothstep(1.0, 0.975, suv.y);
 
       vec3 src = texture2D(uTex, clamp(suv, 0.001, 0.999)).rgb;
       src = mix(paperBase, src, inside);
 
-      /* Separate ink density cleanly from warm rice paper */
+      /* Separate ink density cleanly from paper so non-ink areas become 100% transparent (zero box seam ever) */
       float lum = dot(src, vec3(0.299, 0.587, 0.114));
-      float paperLum = dot(uPaper, vec3(0.299, 0.587, 0.114));
-      float ink = clamp((paperLum - lum) / max(0.01, paperLum - 0.04), 0.0, 1.0);
+      float ink = clamp((0.925 - lum) / 0.87, 0.0, 1.0) * inside;
 
       /* Organic pigment flow gradient across head -> coils -> tail */
       float flowGrad = clamp(
@@ -252,16 +250,9 @@
       vec3 pigment = mix(washCol, midCol, smoothstep(0.08, 0.48, ink));
       pigment = mix(pigment, deepCol, smoothstep(0.45, 0.92, ink));
 
-      /* Preserve original paper texture & subtle warm glow behind the ink */
-      float inkAlpha = pow(ink, 0.94);
-      vec3 col = mix(src, pigment, inkAlpha);
-
-      /* Very gentle watercolor bleed halo on medium/high ink edges when colored */
-      float colorSat = length(midCol - vec3(dot(midCol, vec3(0.333))));
-      float rimBloom = smoothstep(0.06, 0.36, ink) * (1.0 - smoothstep(0.42, 0.85, ink));
-      col = mix(col, mix(paperBase, washCol, 0.52), rimBloom * clamp(colorSat * 0.55, 0.0, 0.28));
-
-      gl_FragColor = vec4(col, 1.0);
+      /* Premultiplied transparent ink output: paper pixels are rgba(0,0,0,0) */
+      float a = clamp(smoothstep(0.02, 0.085, ink) * pow(ink, 0.86), 0.0, 1.0);
+      gl_FragColor = vec4(pigment * a, a);
     }
   `;
 
@@ -342,7 +333,7 @@
 
   function resize() {
     if (glLost || gl.isContextLost()) return;
-    const rect = glassStage.getBoundingClientRect();
+    const rect = snakeBox.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
@@ -370,6 +361,8 @@
     tiltX += (targetTiltX - tiltX) * 0.08;
     tiltY += (targetTiltY - tiltY) * 0.08;
 
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
     gl.enableVertexAttribArray(locPos);
