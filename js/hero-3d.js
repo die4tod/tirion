@@ -12,9 +12,9 @@
 
   if (!glassStage || !glassCanvas) return;
 
-  const ART_SRC = './images/hero-tirion.jpg?v=2';
+  const ART_SRC = './images/hero-tirion.jpg?v=3';
 
-  /* 5 curated nocturnal celestial themes for TIRION.
+  /* 5 curated nocturnal celestial themes for TIRION body & typography.
      Theme 0 is crisp Moonlit Silver (Start state). */
   const NIGHT_THEMES = [
     {
@@ -64,15 +64,33 @@
     }
   ];
 
+  /* Independent contrasting gemstone color cycle for the owl's eyes
+     (runs on its own phase & rhythm so the eyes always stand out from the body) */
+  const EYE_THEMES = [
+    /* 0: Emas Amber (Piercing Golden Owl Eyes — Start) */
+    { iris: [1.00, 0.66, 0.12], glow: [1.00, 0.86, 0.42] },
+    /* 1: Zamrud Malam (Luminous Emerald) */
+    { iris: [0.10, 0.92, 0.60], glow: [0.58, 1.00, 0.84] },
+    /* 2: Rubi Bara (Deep Crimson Ember) */
+    { iris: [1.00, 0.26, 0.34], glow: [1.00, 0.64, 0.68] },
+    /* 3: Safir Es (Electric Cyan-Sapphire) */
+    { iris: [0.18, 0.78, 1.00], glow: [0.68, 0.94, 1.00] },
+    /* 4: Ametis Bintang (Radiant Violet) */
+    { iris: [0.74, 0.38, 1.00], glow: [0.90, 0.76, 1.00] }
+  ];
+
   const heroHost = glassStage.closest('.hero-glass');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Hold pure Moonlit Silver cleanly at start (~2.8s), then gently flow colors */
   const HOLD_START_SEC = 2.8;
   const FLOW_SPEED = 0.11;
+  const EYE_FLOW_SPEED = 0.165; /* Independent cycle speed for owl eyes */
 
   let themeOffset = 0;
   let themeOffsetTarget = 0;
+  let eyeOffset = 0;
+  let eyeOffsetTarget = 0;
   let cssFrame = 0;
   let t = 0;
   let lastTs = 0;
@@ -105,6 +123,21 @@
     };
   }
 
+  function sampleEyeAt(phase) {
+    const n = EYE_THEMES.length;
+    const pos = ((phase % n) + n) % n;
+    const i0 = Math.floor(pos);
+    const i1 = (i0 + 1) % n;
+    const frac = pos - i0;
+    const sm = frac * frac * (3 - 2 * frac);
+    const a = EYE_THEMES[i0];
+    const b = EYE_THEMES[i1];
+    return {
+      iris: mix3(a.iris, b.iris, sm),
+      glow: mix3(a.glow, b.glow, sm)
+    };
+  }
+
   function currentBasePhase() {
     const auto = Math.max(0, t - HOLD_START_SEC) * FLOW_SPEED;
     return auto + themeOffset;
@@ -112,8 +145,11 @@
 
   function syncThemeCss(forceCss) {
     themeOffset += (themeOffsetTarget - themeOffset) * 0.075;
+    eyeOffset += (eyeOffsetTarget - eyeOffset) * 0.09;
     const base = currentBasePhase();
+    const eyePhase = Math.max(0, t - 2.0) * EYE_FLOW_SPEED + eyeOffset;
     const cur = sampleThemeAt(base);
+    const eye = sampleEyeAt(eyePhase);
     if (heroHost && (forceCss || (cssFrame++ % 4 === 0))) {
       heroHost.style.setProperty('--g-c1', `${Math.round(cur.mid[0] * 255)},${Math.round(cur.mid[1] * 255)},${Math.round(cur.mid[2] * 255)}`);
       heroHost.style.setProperty('--g-c2', `${Math.round(cur.wash[0] * 255)},${Math.round(cur.wash[1] * 255)},${Math.round(cur.wash[2] * 255)}`);
@@ -123,7 +159,7 @@
     const spread = Math.min(0.26, Math.max(0, base) * 0.78);
     const lead = sampleThemeAt(base + spread);
     const trail = sampleThemeAt(Math.max(0, base - spread));
-    return { cur, lead, trail };
+    return { cur, lead, trail, eye };
   }
 
   function showFallbackMode() {
@@ -184,6 +220,8 @@
     uniform vec3 uMidB;
     uniform vec3 uWashB;
     uniform vec3 uNeb;
+    uniform vec3 uEyeIris;
+    uniform vec3 uEyeGlow;
     uniform float uMotion;
     varying vec2 vScreenUv;
 
@@ -304,15 +342,54 @@
       vec3 emblemCol = mix(washCol, midCol, smoothstep(0.08, 0.48, ink));
       emblemCol = mix(emblemCol, coreCol, smoothstep(0.46, 0.90, ink));
 
-      /* Subtle luminous nocturnal sheen on the owl's piercing eyes (upper head ~x=0.28, y=0.27) */
-      float eyeZone = exp(-dot((suv - vec2(0.28, 0.27)) * vec2(18.0, 22.0), (suv - vec2(0.28, 0.27)) * vec2(18.0, 22.0)));
-      emblemCol += midCol * eyeZone * 0.28 * (0.9 + 0.1 * sin(uTime * 2.0));
-
       /* Composite soft nocturnal aura + crisp luminous TIRION emblem over starry sky */
       vec3 col = sky;
       col += mix(washCol, midCol, 0.55) * glow * 0.34;
       float alpha = clamp(smoothstep(0.025, 0.10, ink) * pow(ink, 0.80), 0.0, 1.0);
       col = mix(col, emblemCol, alpha);
+
+      /* 4. Independent dynamic-color owl eyes (measured sub-pixel UV centers on 1180x590 artwork) */
+      vec2 eyeRad = vec2(0.0086, 0.0172);
+      vec2 dL = (suv - vec2(0.2746, 0.2356)) / eyeRad;
+      vec2 dR = (suv - vec2(0.3013, 0.2353)) / eyeRad;
+      float rL = length(dL);
+      float rR = length(dR);
+      float rEye = min(rL, rR);
+      vec2 dEye = rL < rR ? dL : dR;
+
+      if (rEye < 2.1) {
+        float eyePulse = 0.92 + 0.08 * sin(uTime * 1.9);
+
+        /* Subtle soft colored glow aura around both sockets (restrained, never blinding) */
+        float softHalo = exp(-rEye * rEye * 1.25) * 0.32 * eyePulse;
+        col += uEyeIris * softHalo;
+
+        /* Fierce V-shaped brow & outer rim mask so colored iris sits naturally inside real owl eyelids */
+        float eyeDisc = smoothstep(1.04, 0.84, rEye);
+        float browCut = 1.0 - smoothstep(-0.34, -0.62, dEye.y) * smoothstep(0.45, 0.80, ink);
+        float irisArea = eyeDisc * browCut;
+
+        if (irisArea > 0.001) {
+          /* Radial iris fibers + rich inner luminous ring + dark outer limbal ring */
+          float ang = atan(dEye.y, dEye.x);
+          float fibers = 0.88 + 0.12 * sin(ang * 14.0 + rEye * 4.0);
+          float innerBright = smoothstep(0.95, 0.48, rEye);
+          float limbalDark = smoothstep(0.76, 1.00, rEye);
+
+          vec3 irisCol = mix(uEyeIris * 0.82, uEyeGlow * 1.08, innerBright * 0.65) * fibers * eyePulse;
+          irisCol *= (1.0 - limbalDark * 0.65);
+
+          /* Sharp glossy pitch-black round pupil in center */
+          float pupilMask = smoothstep(0.50, 0.37, rEye);
+          vec3 eyeFinal = mix(irisCol, vec3(0.02, 0.03, 0.05), pupilMask * 0.96);
+
+          /* Crisp pinpoint specular catchlight in upper-left of each eye */
+          float catchDot = smoothstep(0.24, 0.05, length(dEye - vec2(-0.24, -0.22)));
+          eyeFinal += vec3(1.0, 0.99, 0.96) * catchDot * 0.92;
+
+          col = mix(col, eyeFinal, irisArea);
+        }
+      }
 
       gl_FragColor = vec4(col, 1.0);
     }
@@ -331,7 +408,8 @@
   let locPos = -1;
   let uTex = null, uCanvasSize = null, uDpr = null, uImgAspect = null, uTime = null, uTilt = null;
   let uCoreA = null, uMidA = null, uWashA = null;
-  let uCoreB = null, uMidB = null, uWashB = null, uNeb = null, uMotion = null;
+  let uCoreB = null, uMidB = null, uWashB = null, uNeb = null;
+  let uEyeIris = null, uEyeGlow = null, uMotion = null;
   let loadedImg = null;
   let curDpr = 1;
 
@@ -378,6 +456,8 @@
     uMidB = gl.getUniformLocation(prog, 'uMidB');
     uWashB = gl.getUniformLocation(prog, 'uWashB');
     uNeb = gl.getUniformLocation(prog, 'uNeb');
+    uEyeIris = gl.getUniformLocation(prog, 'uEyeIris');
+    uEyeGlow = gl.getUniformLocation(prog, 'uEyeGlow');
     uMotion = gl.getUniformLocation(prog, 'uMotion');
 
     if (loadedImg) uploadTexture(loadedImg);
@@ -414,7 +494,7 @@
     lastTs = now;
     if (!reducedMotion) t += dt;
 
-    const { cur, lead, trail } = syncThemeCss(false);
+    const { cur, lead, trail, eye } = syncThemeCss(false);
 
     if (glLost || gl.isContextLost()) {
       if (!glLost) showFallbackMode();
@@ -445,6 +525,8 @@
     gl.uniform3f(uMidB,  trail.mid[0],  trail.mid[1],  trail.mid[2]);
     gl.uniform3f(uWashB, trail.wash[0], trail.wash[1], trail.wash[2]);
     gl.uniform3f(uNeb,   cur.neb[0],    cur.neb[1],    cur.neb[2]);
+    gl.uniform3f(uEyeIris, eye.iris[0], eye.iris[1], eye.iris[2]);
+    gl.uniform3f(uEyeGlow, eye.glow[0], eye.glow[1], eye.glow[2]);
     gl.uniform1f(uMotion, reducedMotion ? 0.0 : 1.0);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -498,8 +580,10 @@
   glassStage.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - tapX, e.clientY - tapY) < 12) {
       themeOffsetTarget += 1;
+      eyeOffsetTarget += 1;
       if (reducedMotion && texReady) {
         themeOffset = themeOffsetTarget;
+        eyeOffset = eyeOffsetTarget;
         cssFrame = 0;
         render(performance.now());
       }
