@@ -1,5 +1,5 @@
 /* =====================================================================
-   WearAll.id — Real-Time 60fps WebGL Dynamic Sumi-e Ink-Wash 'W' Hero
+   TIRION — Real-Time 60fps WebGL Dynamic Sumi-e Ink-Wash Hero
    Starts in authentic black-and-white Sumi-e ink, then organically
    diffuses through curated watercolor ink pigments over time (or on tap).
    ===================================================================== */
@@ -7,24 +7,21 @@
   'use strict';
 
   const glassStage = document.getElementById('glassStage');
-  const snakeBox = document.getElementById('snakeBox') || glassStage;
+  const tirionBox = document.getElementById('tirionBox') || glassStage;
   const glassCanvas = document.getElementById('glassCanvas');
   const glassFallback = document.getElementById('glassFallback');
 
   if (!glassStage || !glassCanvas) return;
 
-  const ART_SRC = './images/hero-sumie-w.jpg?v=34';
-
-  /* Exact warm rice-paper ground sampled from hero-sumie-w.jpg (#f1ece2) */
-  const PAPER_RGB = [0.945, 0.925, 0.886];
+  const ART_SRC = './images/hero-tirion.jpg?v=1';
 
   /* 5 curated Sumi-e ink-wash pigment themes.
      Theme 0 is pure authentic Sumi-e black/charcoal (identical to initial artwork). */
   const INK_THEMES = [
     {
       /* 0: Sumi-e Charcoal Black (Start state) */
-      deep: [0.06, 0.06, 0.07],
-      mid:  [0.24, 0.25, 0.27],
+      deep: [0.05, 0.05, 0.06],
+      mid:  [0.23, 0.24, 0.26],
       wash: [0.46, 0.45, 0.43],
       b1: [29, 29, 31],
       b2: [66, 66, 72]
@@ -68,7 +65,7 @@
 
   /* Hold pure black Sumi-e cleanly at start (~2.8s), then gently flow colors */
   const HOLD_START_SEC = 2.8;
-  const FLOW_SPEED = 0.11; /* themes per second (~9s per pigment wash) */
+  const FLOW_SPEED = 0.11;
 
   let themeOffset = 0;
   let themeOffsetTarget = 0;
@@ -79,7 +76,7 @@
   let rafId = 0;
   let glLost = false;
   let texReady = false;
-  let imgAspect = 1008 / 552;
+  let imgAspect = 2.0;
 
   function mix3(p, q, u) {
     return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
@@ -118,8 +115,8 @@
       heroHost.style.setProperty('--g-btn1', `${Math.round(cur.b1[0])},${Math.round(cur.b1[1])},${Math.round(cur.b1[2])}`);
       heroHost.style.setProperty('--g-btn2', `${Math.round(cur.b2[0])},${Math.round(cur.b2[1])},${Math.round(cur.b2[2])}`);
     }
-    /* Pure monochrome at start (base = 0), then smooth flowing wave head -> tail without wrapping backwards */
-    const spread = Math.min(0.22, Math.max(0, base) * 0.75);
+    /* Pure monochrome at start (base = 0), then smooth flowing wave across Owl-T -> IRION */
+    const spread = Math.min(0.24, Math.max(0, base) * 0.75);
     const lead = sampleThemeAt(base + spread);
     const trail = sampleThemeAt(Math.max(0, base - spread));
     return { cur, lead, trail };
@@ -138,7 +135,7 @@
   }
 
   function hasOpenOverlay() {
-    return Boolean(global.WearAll && typeof global.WearAll.hasOpenOverlay === 'function' && global.WearAll.hasOpenOverlay());
+    return Boolean(global.Tirion && typeof global.Tirion.hasOpenOverlay === 'function' && global.Tirion.hasOpenOverlay());
   }
 
   const gl = glassCanvas.getContext('webgl', {
@@ -176,7 +173,6 @@
     uniform float uImgAspect;
     uniform float uTime;
     uniform vec2 uTilt;
-    uniform vec3 uPaper;
     uniform vec3 uDeepA;
     uniform vec3 uMidA;
     uniform vec3 uWashA;
@@ -186,17 +182,9 @@
     uniform float uMotion;
     varying vec2 vScreenUv;
 
-    /* Subtle washi paper fiber texture so margins blend seamlessly with artwork */
-    float hash21(vec2 p) {
-      p = fract(p * vec2(123.34, 456.21));
-      p += dot(p, p + 45.32);
-      return fract(p.x * p.y);
-    }
-
     void main() {
       float stageAspect = uCanvasSize.x / max(1.0, uCanvasSize.y);
 
-      /* Fit tightly cropped 1008x552 Sumi-e W cleanly inside snakeBox with zero clipping */
       vec2 scale;
       if (stageAspect > uImgAspect) {
         scale = vec2(stageAspect / uImgAspect, 1.0);
@@ -206,52 +194,47 @@
       vec2 uv = (vScreenUv - 0.5) * scale * 1.02 + 0.5;
 
       /* Subtle interactive pointer parallax */
-      uv -= uTilt * 0.010;
+      uv -= uTilt * 0.008;
 
-      /* Subtle organic breathing & slither motion (strictly grounded at bottom valleys) */
-      float edgeSafe = smoothstep(0.01, 0.08, uv.x) * smoothstep(0.99, 0.92, uv.x)
-                     * smoothstep(0.01, 0.08, uv.y) * smoothstep(0.99, 0.92, uv.y);
-      float groundPin = 1.0 - smoothstep(0.74, 0.90, uv.y);
-      float bodyWaveX = sin(uv.y * 7.5 - uTime * 1.15) * 0.0024 * groundPin * edgeSafe * uMotion;
-      float bodyWaveY = sin(uv.x * 6.0 - uTime * 0.95) * 0.0028 * groundPin * edgeSafe * uMotion;
+      /* Subtle living owl wing-lift & flowing tail sway (keeps IRION letters rock-steady) */
+      float edgeSafe = smoothstep(0.01, 0.06, uv.x) * smoothstep(0.99, 0.94, uv.x)
+                     * smoothstep(0.01, 0.06, uv.y) * smoothstep(0.99, 0.94, uv.y);
 
-      /* Delicate localized flick on the left forked tongue (tight-crop coords) */
-      float tongueMask = smoothstep(0.18, 0.08, uv.x) * smoothstep(0.01, 0.06, uv.x)
-                       * smoothstep(0.07, 0.14, uv.y) * smoothstep(0.30, 0.21, uv.y);
-      float flickPulse = pow(max(0.0, sin(uTime * 0.85)), 12.0);
-      float tongueWaveY = sin(uTime * 18.0 + uv.x * 38.0) * 0.0048 * flickPulse * tongueMask * uMotion;
+      /* Wings occupy upper-left zone (x in 0..0.55, y in 0..0.46) centered around owl chest x=0.28 */
+      float wingZone = smoothstep(0.56, 0.42, uv.x) * smoothstep(0.49, 0.34, uv.y);
+      float wingSpan = clamp(abs(uv.x - 0.28) / 0.24, 0.0, 1.0);
+      float wingFlapY = sin(uTime * 1.35) * 0.0065 * wingSpan * wingSpan * wingZone * edgeSafe * uMotion;
 
-      vec2 suv = uv + vec2(bodyWaveX, bodyWaveY + tongueWaveY);
+      /* Flowing tail feathers in lower-left zone (x in 0.16..0.35, y in 0.48..0.96) */
+      float tailZone = smoothstep(0.14, 0.22, uv.x) * smoothstep(0.36, 0.30, uv.x)
+                     * smoothstep(0.46, 0.62, uv.y);
+      float tailSwayX = sin(uv.y * 9.0 - uTime * 1.55) * 0.0040 * tailZone * edgeSafe * uMotion;
 
-      /* Seamless rice-paper ground around outer feather edge */
-      vec3 paperBase = uPaper;
+      vec2 suv = uv + vec2(tailSwayX, wingFlapY);
 
-      float inside = smoothstep(0.0, 0.025, suv.x) * smoothstep(1.0, 0.975, suv.x)
-                   * smoothstep(0.0, 0.025, suv.y) * smoothstep(1.0, 0.975, suv.y);
+      float inside = smoothstep(0.0, 0.02, suv.x) * smoothstep(1.0, 0.98, suv.x)
+                   * smoothstep(0.0, 0.02, suv.y) * smoothstep(1.0, 0.98, suv.y);
 
       vec3 src = texture2D(uTex, clamp(suv, 0.001, 0.999)).rgb;
-      src = mix(paperBase, src, inside);
 
-      /* Separate ink density cleanly from paper so non-ink areas become 100% transparent (zero box seam ever) */
+      /* Separate Sumi-e ink cleanly from warm textured paper so non-ink areas are 100% transparent */
       float lum = dot(src, vec3(0.299, 0.587, 0.114));
-      float ink = clamp((0.925 - lum) / 0.87, 0.0, 1.0) * inside;
+      float ink = clamp((0.865 - lum) / 0.81, 0.0, 1.0) * inside;
 
-      /* Organic pigment flow gradient across head -> coils -> tail */
+      /* Organic pigment flow gradient across Owl-T -> IRION */
       float flowGrad = clamp(
-        suv.x * 0.92 + sin(suv.y * 5.2 - uTime * 0.65) * 0.12 + cos(suv.x * 4.0 + uTime * 0.45) * 0.06,
+        suv.x * 0.94 + sin(suv.y * 5.0 - uTime * 0.65) * 0.10 + cos(suv.x * 4.2 + uTime * 0.45) * 0.05,
         0.0, 1.0
       );
       vec3 deepCol = mix(uDeepA, uDeepB, flowGrad);
       vec3 midCol  = mix(uMidA,  uMidB,  flowGrad);
       vec3 washCol = mix(uWashA, uWashB, flowGrad);
 
-      /* Three-stop authentic Sumi-e ink-wash tonal curve:
-         light wash (splatters/edges) -> mid pigment (shaded scales) -> deep ink (bold spine) */
+      /* Authentic three-stop Sumi-e ink-wash tonal curve */
       vec3 pigment = mix(washCol, midCol, smoothstep(0.08, 0.48, ink));
-      pigment = mix(pigment, deepCol, smoothstep(0.45, 0.92, ink));
+      pigment = mix(pigment, deepCol, smoothstep(0.44, 0.90, ink));
 
-      /* Premultiplied transparent ink output: paper pixels are rgba(0,0,0,0) */
-      float a = clamp(smoothstep(0.02, 0.085, ink) * pow(ink, 0.86), 0.0, 1.0);
+      float a = clamp(smoothstep(0.025, 0.095, ink) * pow(ink, 0.84), 0.0, 1.0);
       gl_FragColor = vec4(pigment * a, a);
     }
   `;
@@ -268,7 +251,7 @@
   let tex = null;
   let locPos = -1;
   let uTex = null, uCanvasSize = null, uImgAspect = null, uTime = null, uTilt = null;
-  let uPaper = null, uDeepA = null, uMidA = null, uWashA = null;
+  let uDeepA = null, uMidA = null, uWashA = null;
   let uDeepB = null, uMidB = null, uWashB = null, uMotion = null;
   let loadedImg = null;
 
@@ -281,7 +264,7 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    imgAspect = (img.naturalWidth || 1344) / Math.max(1, img.naturalHeight || 756);
+    imgAspect = (img.naturalWidth || 1180) / Math.max(1, img.naturalHeight || 590);
     texReady = true;
   }
 
@@ -307,7 +290,6 @@
     uImgAspect = gl.getUniformLocation(prog, 'uImgAspect');
     uTime = gl.getUniformLocation(prog, 'uTime');
     uTilt = gl.getUniformLocation(prog, 'uTilt');
-    uPaper = gl.getUniformLocation(prog, 'uPaper');
     uDeepA = gl.getUniformLocation(prog, 'uDeepA');
     uMidA = gl.getUniformLocation(prog, 'uMidA');
     uWashA = gl.getUniformLocation(prog, 'uWashA');
@@ -333,7 +315,7 @@
 
   function resize() {
     if (glLost || gl.isContextLost()) return;
-    const rect = snakeBox.getBoundingClientRect();
+    const rect = tirionBox.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
@@ -375,7 +357,6 @@
     gl.uniform1f(uImgAspect, imgAspect);
     gl.uniform1f(uTime, t);
     gl.uniform2f(uTilt, tiltX, tiltY);
-    gl.uniform3f(uPaper, PAPER_RGB[0], PAPER_RGB[1], PAPER_RGB[2]);
     gl.uniform3f(uDeepA, lead.deep[0], lead.deep[1], lead.deep[2]);
     gl.uniform3f(uMidA,  lead.mid[0],  lead.mid[1],  lead.mid[2]);
     gl.uniform3f(uWashA, lead.wash[0], lead.wash[1], lead.wash[2]);
@@ -408,7 +389,6 @@
     }
   }
 
-  /* Keep fallback visible until image + WebGL texture are ready (zero flash on first paint) */
   if (glassFallback) glassFallback.hidden = false;
   syncThemeCss(true);
 

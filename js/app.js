@@ -1,10 +1,10 @@
 /* =====================================================================
-   WearAll.id — Storefront UI, Set Builder, Modals & Navigation
+   TIRION — Storefront UI, Set Builder, Modals & Navigation
    ===================================================================== */
 (function (global) {
   'use strict';
 
-  const WA = global.WearAll || {};
+  const TR = global.Tirion || {};
   const {
     STORE_CONFIG,
     PRODUCTS,
@@ -17,7 +17,7 @@
     renderBag,
     initBag,
     bagScrim
-  } = WA;
+  } = TR;
 
   /* ---- State ---- */
   let activeFilter = 'all';
@@ -52,7 +52,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
-  WA.showToast = showToast;
+  TR.showToast = showToast;
 
   /* ---- Card Template ---- */
   function renderCard(p, delayIdx) {
@@ -174,13 +174,13 @@
   const overlayStack = [];
   let ignoreNextPop = false;
 
-  WA.hasOpenOverlay = () => overlayStack.length > 0;
+  TR.hasOpenOverlay = () => overlayStack.length > 0;
 
   function pushOverlayHistory(id) {
     if (!overlayStack.includes(id)) {
       overlayStack.push(id);
       try {
-        history.pushState({ wearallOverlay: id, depth: overlayStack.length }, '');
+        history.pushState({ tirionOverlay: id, depth: overlayStack.length }, '');
       } catch (e) { /* ignore restricted history contexts */ }
     }
   }
@@ -374,8 +374,8 @@
       }
     }, 300);
   }
-  WA.openBag = openBag;
-  WA.closeBag = closeBag;
+  TR.openBag = openBag;
+  TR.closeBag = closeBag;
 
   /* ---- Expandable Bottom Sheet (Swipe Up -> Fullscreen, 2-Stage Swipe Down -> Collapse/Close) ---- */
   document.querySelectorAll('.modal[data-sheet]').forEach((modal) => {

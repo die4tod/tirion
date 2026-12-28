@@ -1,11 +1,11 @@
 /* =====================================================================
-   WearAll.id — Persistent Shopping Bag & WhatsApp Checkout
+   TIRION — Persistent Shopping Bag & WhatsApp Checkout
    ===================================================================== */
 (function (global) {
   'use strict';
 
-  const WA = global.WearAll || {};
-  const { STORE_CONFIG, byId, rupiah, normalizeIndoPhone } = WA;
+  const TR = global.Tirion || {};
+  const { STORE_CONFIG, byId, rupiah, normalizeIndoPhone } = TR;
   const SET_DISCOUNT = STORE_CONFIG.setDiscount;
   const STORAGE_KEY = STORE_CONFIG.bagStorageKey;
 
@@ -286,7 +286,7 @@
           return;
         }
 
-        const orderCode = 'WA-' + String(Math.floor(100000 + Math.random() * 900000));
+        const orderCode = 'TR-' + String(Math.floor(100000 + Math.random() * 900000));
         activeOrderText = buildOrderMessage(orderCode, {
           name: nameEl.value.trim(),
           phoneDisplay: phoneParsed.display,
@@ -305,7 +305,7 @@
         checkoutForm.hidden = true;
         if (checkoutToggleBtn) checkoutToggleBtn.hidden = true;
         if (orderSummary) orderSummary.hidden = false;
-        if (WA.showToast) WA.showToast(`Ringkasan ${orderCode} siap dikirim via WhatsApp`);
+        if (TR.showToast) TR.showToast(`Ringkasan ${orderCode} siap dikirim via WhatsApp`);
       });
     }
 
@@ -314,10 +314,10 @@
         if (!activeOrderText) return;
         copyTextToClipboard(activeOrderText)
           .then(() => {
-            if (WA.showToast) WA.showToast('Detail pesanan disalin ke clipboard');
+            if (TR.showToast) TR.showToast('Detail pesanan disalin ke clipboard');
           })
           .catch(() => {
-            if (WA.showToast) WA.showToast('Gagal menyalin otomatis, gunakan tombol Buka WhatsApp');
+            if (TR.showToast) TR.showToast('Gagal menyalin otomatis, gunakan tombol Buka WhatsApp');
           });
       });
     }
@@ -333,8 +333,8 @@
     if (clearAfterOrderBtn) {
       clearAfterOrderBtn.addEventListener('click', () => {
         clearBag();
-        if (WA.closeBag) WA.closeBag();
-        if (WA.showToast) WA.showToast('Tas belanja dikosongkan');
+        if (TR.closeBag) TR.closeBag();
+        if (TR.showToast) TR.showToast('Tas belanja dikosongkan');
       });
     }
   }
@@ -345,7 +345,7 @@
     renderBag();
   }
 
-  global.WearAll = Object.assign(global.WearAll || {}, {
+  global.Tirion = Object.assign(global.Tirion || {}, {
     bag,
     initBag,
     renderBag,

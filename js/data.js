@@ -1,16 +1,16 @@
 /* =====================================================================
-   WearAll.id — Store Config, Product Catalog & Helpers
+   TIRION — Store Config, Product Catalog & Helpers
    ===================================================================== */
 (function (global) {
   'use strict';
 
   const STORE_CONFIG = {
-    brandName: 'WearAll.id',
+    brandName: 'TIRION',
     /* Isi nomor WhatsApp admin format internasional tanpa '+' (contoh: '6281234567890').
        Jika masih kosong, checkout tetap membuka WhatsApp dengan ringkasan siap kirim & tombol salin. */
     whatsappNumber: '',
     setDiscount: 120000,
-    bagStorageKey: 'wearall_bag_v1'
+    bagStorageKey: 'tirion_bag_v1'
   };
 
   const PRODUCTS = [
@@ -168,7 +168,7 @@
     return { valid: true, digits, display: '+' + digits };
   }
 
-  global.WearAll = Object.assign(global.WearAll || {}, {
+  global.Tirion = Object.assign(global.Tirion || {}, {
     STORE_CONFIG,
     PRODUCTS,
     SETS,
