@@ -1,69 +1,73 @@
 /* =====================================================================
-   TIRION — Real-Time 60fps WebGL Dynamic Sumi-e Ink-Wash Hero
-   Starts in authentic black-and-white Sumi-e ink, then organically
-   diffuses through curated watercolor ink pigments over time (or on tap).
+   TIRION — Real-Time 60fps WebGL Starry Night Sky & Dynamic Ink-Light Hero
+   Starts in crisp moonlit silver on a deep starry night sky, then
+   organically flows through celestial watchtower color themes (or on tap).
    ===================================================================== */
 (function (global) {
   'use strict';
 
   const glassStage = document.getElementById('glassStage');
-  const tirionBox = document.getElementById('tirionBox') || glassStage;
   const glassCanvas = document.getElementById('glassCanvas');
   const glassFallback = document.getElementById('glassFallback');
 
   if (!glassStage || !glassCanvas) return;
 
-  const ART_SRC = './images/hero-tirion.jpg?v=1';
+  const ART_SRC = './images/hero-tirion.jpg?v=2';
 
-  /* 5 curated Sumi-e ink-wash pigment themes.
-     Theme 0 is pure authentic Sumi-e black/charcoal (identical to initial artwork). */
-  const INK_THEMES = [
+  /* 5 curated nocturnal celestial themes for TIRION.
+     Theme 0 is crisp Moonlit Silver (Start state). */
+  const NIGHT_THEMES = [
     {
-      /* 0: Sumi-e Charcoal Black (Start state) */
-      deep: [0.05, 0.05, 0.06],
-      mid:  [0.23, 0.24, 0.26],
-      wash: [0.46, 0.45, 0.43],
-      b1: [29, 29, 31],
-      b2: [66, 66, 72]
+      /* 0: Cahaya Bulan (Moonlit Silver — Start) */
+      core: [0.97, 0.96, 0.94],
+      mid:  [0.78, 0.83, 0.91],
+      wash: [0.36, 0.45, 0.62],
+      neb:  [0.10, 0.15, 0.28],
+      b1: [44, 58, 86],
+      b2: [78, 98, 138]
     },
     {
-      /* 1: Indigo Sapphire Ink (Ai-zome) */
-      deep: [0.04, 0.11, 0.28],
-      mid:  [0.09, 0.35, 0.74],
-      wash: [0.24, 0.57, 0.96],
-      b1: [16, 78, 174],
-      b2: [45, 128, 240]
+      /* 1: Safir Malam (Midnight Sapphire) */
+      core: [0.96, 0.98, 1.00],
+      mid:  [0.42, 0.72, 1.00],
+      wash: [0.12, 0.39, 0.92],
+      neb:  [0.06, 0.18, 0.45],
+      b1: [16, 86, 196],
+      b2: [52, 142, 248]
     },
     {
-      /* 2: Jade Emerald Ink (Rokusho) */
-      deep: [0.03, 0.18, 0.14],
-      mid:  [0.07, 0.49, 0.37],
-      wash: [0.20, 0.72, 0.56],
-      b1: [14, 110, 84],
-      b2: [36, 160, 124]
+      /* 2: Aurora Giok (Starlight Jade) */
+      core: [0.94, 1.00, 0.98],
+      mid:  [0.30, 0.89, 0.69],
+      wash: [0.07, 0.56, 0.42],
+      neb:  [0.04, 0.24, 0.20],
+      b1: [14, 122, 92],
+      b2: [38, 178, 136]
     },
     {
-      /* 3: Cinnabar / Warm Amber Ink (Shu-iro) */
-      deep: [0.24, 0.07, 0.04],
-      mid:  [0.72, 0.24, 0.12],
-      wash: [0.90, 0.49, 0.22],
-      b1: [168, 52, 26],
-      b2: [216, 102, 46]
+      /* 3: Emas Menara (Watchtower Gold) */
+      core: [1.00, 0.98, 0.92],
+      mid:  [0.98, 0.76, 0.40],
+      wash: [0.78, 0.42, 0.14],
+      neb:  [0.28, 0.15, 0.05],
+      b1: [182, 92, 26],
+      b2: [228, 140, 56]
     },
     {
-      /* 4: Plum Amethyst Ink (Murasaki) */
-      deep: [0.15, 0.07, 0.24],
-      mid:  [0.44, 0.24, 0.65],
-      wash: [0.64, 0.43, 0.88],
-      b1: [96, 52, 148],
-      b2: [142, 90, 204]
+      /* 4: Ametis Senja (Twilight Amethyst) */
+      core: [0.98, 0.96, 1.00],
+      mid:  [0.72, 0.54, 1.00],
+      wash: [0.42, 0.22, 0.78],
+      neb:  [0.18, 0.09, 0.36],
+      b1: [98, 52, 174],
+      b2: [148, 96, 224]
     }
   ];
 
   const heroHost = glassStage.closest('.hero-glass');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Hold pure black Sumi-e cleanly at start (~2.8s), then gently flow colors */
+  /* Hold pure Moonlit Silver cleanly at start (~2.8s), then gently flow colors */
   const HOLD_START_SEC = 2.8;
   const FLOW_SPEED = 0.11;
 
@@ -83,20 +87,21 @@
   }
 
   function sampleThemeAt(phase) {
-    const n = INK_THEMES.length;
+    const n = NIGHT_THEMES.length;
     const pos = ((phase % n) + n) % n;
     const i0 = Math.floor(pos);
     const i1 = (i0 + 1) % n;
     const frac = pos - i0;
     const sm = frac * frac * (3 - 2 * frac);
-    const a = INK_THEMES[i0];
-    const b = INK_THEMES[i1];
+    const a = NIGHT_THEMES[i0];
+    const b = NIGHT_THEMES[i1];
     return {
-      deep: mix3(a.deep, b.deep, sm),
-      mid: mix3(a.mid, b.mid, sm),
+      core: mix3(a.core, b.core, sm),
+      mid:  mix3(a.mid,  b.mid,  sm),
       wash: mix3(a.wash, b.wash, sm),
-      b1: mix3(a.b1, b.b1, sm),
-      b2: mix3(a.b2, b.b2, sm)
+      neb:  mix3(a.neb,  b.neb,  sm),
+      b1:   mix3(a.b1,   b.b1,   sm),
+      b2:   mix3(a.b2,   b.b2,   sm)
     };
   }
 
@@ -110,13 +115,12 @@
     const base = currentBasePhase();
     const cur = sampleThemeAt(base);
     if (heroHost && (forceCss || (cssFrame++ % 4 === 0))) {
-      heroHost.style.setProperty('--g-c1', `${Math.round(cur.deep[0] * 255)},${Math.round(cur.deep[1] * 255)},${Math.round(cur.deep[2] * 255)}`);
-      heroHost.style.setProperty('--g-c2', `${Math.round(cur.mid[0] * 255)},${Math.round(cur.mid[1] * 255)},${Math.round(cur.mid[2] * 255)}`);
+      heroHost.style.setProperty('--g-c1', `${Math.round(cur.mid[0] * 255)},${Math.round(cur.mid[1] * 255)},${Math.round(cur.mid[2] * 255)}`);
+      heroHost.style.setProperty('--g-c2', `${Math.round(cur.wash[0] * 255)},${Math.round(cur.wash[1] * 255)},${Math.round(cur.wash[2] * 255)}`);
       heroHost.style.setProperty('--g-btn1', `${Math.round(cur.b1[0])},${Math.round(cur.b1[1])},${Math.round(cur.b1[2])}`);
       heroHost.style.setProperty('--g-btn2', `${Math.round(cur.b2[0])},${Math.round(cur.b2[1])},${Math.round(cur.b2[2])}`);
     }
-    /* Pure monochrome at start (base = 0), then smooth flowing wave across Owl-T -> IRION */
-    const spread = Math.min(0.24, Math.max(0, base) * 0.75);
+    const spread = Math.min(0.26, Math.max(0, base) * 0.78);
     const lead = sampleThemeAt(base + spread);
     const trail = sampleThemeAt(Math.max(0, base - spread));
     return { cur, lead, trail };
@@ -139,8 +143,7 @@
   }
 
   const gl = glassCanvas.getContext('webgl', {
-    alpha: true,
-    premultipliedAlpha: true,
+    alpha: false,
     antialias: true,
     depth: false,
     powerPreference: 'default'
@@ -170,72 +173,148 @@
     #endif
     uniform sampler2D uTex;
     uniform vec2 uCanvasSize;
+    uniform float uDpr;
     uniform float uImgAspect;
     uniform float uTime;
     uniform vec2 uTilt;
-    uniform vec3 uDeepA;
+    uniform vec3 uCoreA;
     uniform vec3 uMidA;
     uniform vec3 uWashA;
-    uniform vec3 uDeepB;
+    uniform vec3 uCoreB;
     uniform vec3 uMidB;
     uniform vec3 uWashB;
+    uniform vec3 uNeb;
     uniform float uMotion;
     varying vec2 vScreenUv;
 
+    float hash21(vec2 p) {
+      p = fract(p * vec2(127.1, 311.7));
+      p += dot(p, p + 34.53);
+      return fract(p.x * p.y);
+    }
+
+    vec2 hash22(vec2 p) {
+      return vec2(hash21(p), hash21(p + vec2(41.7, 29.3)));
+    }
+
+    /* Crisp multi-layer twinkling starfield (pinpoint sharp on both phone & desktop) */
+    vec3 starLayer(vec2 fragPx, float cellPx, float density, float sizePx, float time, vec3 tint) {
+      vec2 grid = fragPx / cellPx;
+      vec2 id = floor(grid);
+      vec2 f = fract(grid);
+      float rnd = hash21(id);
+      if (rnd > density) return vec3(0.0);
+
+      vec2 jitter = 0.16 + 0.68 * hash22(id + 7.1);
+      float d = length((f - jitter) * cellPx);
+      float core = smoothstep(sizePx, 0.0, d);
+      float halo = smoothstep(sizePx * 3.4, 0.0, d) * 0.26;
+
+      float phase = rnd * 62.83 + id.x * 1.7 + id.y * 2.3;
+      float twinkle = 0.68 + 0.32 * sin(time * (0.75 + fract(rnd * 17.3) * 0.9) + phase);
+      float bright = (0.45 + 0.55 * fract(rnd * 91.7)) * twinkle;
+
+      vec3 starCol = mix(vec3(0.95, 0.97, 1.0), tint, fract(rnd * 37.1) * 0.45);
+      return starCol * (core + halo) * bright;
+    }
+
+    float sampleInk(vec2 uv) {
+      float inside = smoothstep(0.0, 0.025, uv.x) * smoothstep(1.0, 0.975, uv.x)
+                   * smoothstep(0.0, 0.025, uv.y) * smoothstep(1.0, 0.975, uv.y);
+      if (inside <= 0.001) return 0.0;
+      vec3 src = texture2D(uTex, clamp(uv, 0.001, 0.999)).rgb;
+      float lum = dot(src, vec3(0.299, 0.587, 0.114));
+      return clamp((0.865 - lum) / 0.81, 0.0, 1.0) * inside;
+    }
+
     void main() {
-      float stageAspect = uCanvasSize.x / max(1.0, uCanvasSize.y);
+      vec2 fragPx = vScreenUv * uCanvasSize / max(1.0, uDpr);
 
-      vec2 scale;
-      if (stageAspect > uImgAspect) {
-        scale = vec2(stageAspect / uImgAspect, 1.0);
-      } else {
-        scale = vec2(1.0, uImgAspect / stageAspect);
+      /* 1. Deep nocturnal watchtower night sky gradient + subtle celestial nebula */
+      vec3 zenith = vec3(0.014, 0.020, 0.040);
+      vec3 horizon = vec3(0.032, 0.048, 0.092);
+      vec3 sky = mix(zenith, horizon, smoothstep(0.0, 1.0, vScreenUv.y));
+
+      /* Soft atmospheric aurora/mist glow behind the owl emblem */
+      vec2 ctr = vScreenUv - vec2(0.5, 0.48) - uTilt * 0.015;
+      float nebMask = exp(-dot(ctr * vec2(1.45, 2.2), ctr * vec2(1.45, 2.2)) * 2.2);
+      float nebWave = 0.85 + 0.15 * sin(vScreenUv.x * 4.5 + uTime * 0.35);
+      sky += uNeb * nebMask * nebWave * 0.65;
+
+      /* Subtle horizon moon-mist veil */
+      float lowMist = smoothstep(0.58, 1.0, vScreenUv.y) * 0.18;
+      sky += uNeb * lowMist;
+
+      /* 2. Twinkling 2-layer starfield with opposite parallax */
+      vec2 starShift = uTilt * vec2(7.0, 5.0) + vec2(uTime * 0.45 * uMotion, 0.0);
+      vec3 stars = vec3(0.0);
+      stars += starLayer(fragPx + starShift * 0.45, 24.0, 0.22, 1.05, uTime, uMidA) * 0.72;
+      stars += starLayer(fragPx + starShift,        58.0, 0.18, 1.65, uTime, uMidB) * 1.05;
+      sky += stars;
+
+      /* 3. Responsive centered TIRION emblem (Owl-T + IRION) */
+      float cssW = uCanvasSize.x / max(1.0, uDpr);
+      float cssH = uCanvasSize.y / max(1.0, uDpr);
+      float targetW = min(cssW * 0.90, 680.0);
+      float targetH = targetW / uImgAspect;
+      if (targetH > cssH * 0.82) {
+        targetH = cssH * 0.82;
+        targetW = targetH * uImgAspect;
       }
-      vec2 uv = (vScreenUv - 0.5) * scale * 1.02 + 0.5;
 
-      /* Subtle interactive pointer parallax */
+      vec2 boxOrigin = vec2((cssW - targetW) * 0.5, (cssH - targetH) * 0.5);
+      vec2 uv = (fragPx - boxOrigin) / vec2(targetW, targetH);
       uv -= uTilt * 0.008;
 
       /* Subtle living owl wing-lift & flowing tail sway (keeps IRION letters rock-steady) */
       float edgeSafe = smoothstep(0.01, 0.06, uv.x) * smoothstep(0.99, 0.94, uv.x)
                      * smoothstep(0.01, 0.06, uv.y) * smoothstep(0.99, 0.94, uv.y);
-
-      /* Wings occupy upper-left zone (x in 0..0.55, y in 0..0.46) centered around owl chest x=0.28 */
       float wingZone = smoothstep(0.56, 0.42, uv.x) * smoothstep(0.49, 0.34, uv.y);
       float wingSpan = clamp(abs(uv.x - 0.28) / 0.24, 0.0, 1.0);
       float wingFlapY = sin(uTime * 1.35) * 0.0065 * wingSpan * wingSpan * wingZone * edgeSafe * uMotion;
 
-      /* Flowing tail feathers in lower-left zone (x in 0.16..0.35, y in 0.48..0.96) */
       float tailZone = smoothstep(0.14, 0.22, uv.x) * smoothstep(0.36, 0.30, uv.x)
                      * smoothstep(0.46, 0.62, uv.y);
       float tailSwayX = sin(uv.y * 9.0 - uTime * 1.55) * 0.0040 * tailZone * edgeSafe * uMotion;
 
       vec2 suv = uv + vec2(tailSwayX, wingFlapY);
 
-      float inside = smoothstep(0.0, 0.02, suv.x) * smoothstep(1.0, 0.98, suv.x)
-                   * smoothstep(0.0, 0.02, suv.y) * smoothstep(1.0, 0.98, suv.y);
+      float ink = sampleInk(suv);
 
-      vec3 src = texture2D(uTex, clamp(suv, 0.001, 0.999)).rgb;
+      /* Soft 4-tap starlight aura bloom around owl feathers & IRION letters */
+      vec2 pxOff = vec2(2.6 / max(1.0, targetW), 2.6 / max(1.0, targetH));
+      float glow = 0.25 * (
+        sampleInk(suv + vec2( pxOff.x,  pxOff.y)) +
+        sampleInk(suv + vec2(-pxOff.x,  pxOff.y)) +
+        sampleInk(suv + vec2( pxOff.x, -pxOff.y)) +
+        sampleInk(suv + vec2(-pxOff.x, -pxOff.y))
+      );
 
-      /* Separate Sumi-e ink cleanly from warm textured paper so non-ink areas are 100% transparent */
-      float lum = dot(src, vec3(0.299, 0.587, 0.114));
-      float ink = clamp((0.865 - lum) / 0.81, 0.0, 1.0) * inside;
-
-      /* Organic pigment flow gradient across Owl-T -> IRION */
+      /* Organic dynamic pigment flow wave across Owl-T -> IRION */
       float flowGrad = clamp(
         suv.x * 0.94 + sin(suv.y * 5.0 - uTime * 0.65) * 0.10 + cos(suv.x * 4.2 + uTime * 0.45) * 0.05,
         0.0, 1.0
       );
-      vec3 deepCol = mix(uDeepA, uDeepB, flowGrad);
+      vec3 coreCol = mix(uCoreA, uCoreB, flowGrad);
       vec3 midCol  = mix(uMidA,  uMidB,  flowGrad);
       vec3 washCol = mix(uWashA, uWashB, flowGrad);
 
-      /* Authentic three-stop Sumi-e ink-wash tonal curve */
-      vec3 pigment = mix(washCol, midCol, smoothstep(0.08, 0.48, ink));
-      pigment = mix(pigment, deepCol, smoothstep(0.44, 0.90, ink));
+      /* Nocturnal celestial ink-light tone map:
+         feathered wash edges -> radiant theme midtones -> crisp moonlit core */
+      vec3 emblemCol = mix(washCol, midCol, smoothstep(0.08, 0.48, ink));
+      emblemCol = mix(emblemCol, coreCol, smoothstep(0.46, 0.90, ink));
 
-      float a = clamp(smoothstep(0.025, 0.095, ink) * pow(ink, 0.84), 0.0, 1.0);
-      gl_FragColor = vec4(pigment * a, a);
+      /* Subtle luminous nocturnal sheen on the owl's piercing eyes (upper head ~x=0.28, y=0.27) */
+      float eyeZone = exp(-dot((suv - vec2(0.28, 0.27)) * vec2(18.0, 22.0), (suv - vec2(0.28, 0.27)) * vec2(18.0, 22.0)));
+      emblemCol += midCol * eyeZone * 0.28 * (0.9 + 0.1 * sin(uTime * 2.0));
+
+      /* Composite soft nocturnal aura + crisp luminous TIRION emblem over starry sky */
+      vec3 col = sky;
+      col += mix(washCol, midCol, 0.55) * glow * 0.34;
+      float alpha = clamp(smoothstep(0.025, 0.10, ink) * pow(ink, 0.80), 0.0, 1.0);
+      col = mix(col, emblemCol, alpha);
+
+      gl_FragColor = vec4(col, 1.0);
     }
   `;
 
@@ -250,10 +329,11 @@
   let quadBuf = null;
   let tex = null;
   let locPos = -1;
-  let uTex = null, uCanvasSize = null, uImgAspect = null, uTime = null, uTilt = null;
-  let uDeepA = null, uMidA = null, uWashA = null;
-  let uDeepB = null, uMidB = null, uWashB = null, uMotion = null;
+  let uTex = null, uCanvasSize = null, uDpr = null, uImgAspect = null, uTime = null, uTilt = null;
+  let uCoreA = null, uMidA = null, uWashA = null;
+  let uCoreB = null, uMidB = null, uWashB = null, uNeb = null, uMotion = null;
   let loadedImg = null;
+  let curDpr = 1;
 
   function uploadTexture(img) {
     if (!gl || gl.isContextLost() || !img) return;
@@ -287,15 +367,17 @@
     locPos = gl.getAttribLocation(prog, 'aPos');
     uTex = gl.getUniformLocation(prog, 'uTex');
     uCanvasSize = gl.getUniformLocation(prog, 'uCanvasSize');
+    uDpr = gl.getUniformLocation(prog, 'uDpr');
     uImgAspect = gl.getUniformLocation(prog, 'uImgAspect');
     uTime = gl.getUniformLocation(prog, 'uTime');
     uTilt = gl.getUniformLocation(prog, 'uTilt');
-    uDeepA = gl.getUniformLocation(prog, 'uDeepA');
+    uCoreA = gl.getUniformLocation(prog, 'uCoreA');
     uMidA = gl.getUniformLocation(prog, 'uMidA');
     uWashA = gl.getUniformLocation(prog, 'uWashA');
-    uDeepB = gl.getUniformLocation(prog, 'uDeepB');
+    uCoreB = gl.getUniformLocation(prog, 'uCoreB');
     uMidB = gl.getUniformLocation(prog, 'uMidB');
     uWashB = gl.getUniformLocation(prog, 'uWashB');
+    uNeb = gl.getUniformLocation(prog, 'uNeb');
     uMotion = gl.getUniformLocation(prog, 'uMotion');
 
     if (loadedImg) uploadTexture(loadedImg);
@@ -315,10 +397,10 @@
 
   function resize() {
     if (glLost || gl.isContextLost()) return;
-    const rect = tirionBox.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width * dpr));
-    const h = Math.max(1, Math.round(rect.height * dpr));
+    const rect = glassStage.getBoundingClientRect();
+    curDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width * curDpr));
+    const h = Math.max(1, Math.round(rect.height * curDpr));
     if (glassCanvas.width !== w || glassCanvas.height !== h) {
       glassCanvas.width = w;
       glassCanvas.height = h;
@@ -332,7 +414,7 @@
     lastTs = now;
     if (!reducedMotion) t += dt;
 
-    const { lead, trail } = syncThemeCss(false);
+    const { cur, lead, trail } = syncThemeCss(false);
 
     if (glLost || gl.isContextLost()) {
       if (!glLost) showFallbackMode();
@@ -343,8 +425,6 @@
     tiltX += (targetTiltX - tiltX) * 0.08;
     tiltY += (targetTiltY - tiltY) * 0.08;
 
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
     gl.enableVertexAttribArray(locPos);
@@ -354,15 +434,17 @@
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.uniform1i(uTex, 0);
     gl.uniform2f(uCanvasSize, glassCanvas.width, glassCanvas.height);
+    gl.uniform1f(uDpr, curDpr);
     gl.uniform1f(uImgAspect, imgAspect);
     gl.uniform1f(uTime, t);
     gl.uniform2f(uTilt, tiltX, tiltY);
-    gl.uniform3f(uDeepA, lead.deep[0], lead.deep[1], lead.deep[2]);
+    gl.uniform3f(uCoreA, lead.core[0], lead.core[1], lead.core[2]);
     gl.uniform3f(uMidA,  lead.mid[0],  lead.mid[1],  lead.mid[2]);
     gl.uniform3f(uWashA, lead.wash[0], lead.wash[1], lead.wash[2]);
-    gl.uniform3f(uDeepB, trail.deep[0], trail.deep[1], trail.deep[2]);
+    gl.uniform3f(uCoreB, trail.core[0], trail.core[1], trail.core[2]);
     gl.uniform3f(uMidB,  trail.mid[0],  trail.mid[1],  trail.mid[2]);
     gl.uniform3f(uWashB, trail.wash[0], trail.wash[1], trail.wash[2]);
+    gl.uniform3f(uNeb,   cur.neb[0],    cur.neb[1],    cur.neb[2]);
     gl.uniform1f(uMotion, reducedMotion ? 0.0 : 1.0);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
