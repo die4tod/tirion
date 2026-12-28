@@ -12,7 +12,7 @@
 
   if (!glassStage || !glassCanvas) return;
 
-  const ART_SRC = './images/hero-tirion.jpg?v=3';
+  const ART_SRC = './images/hero-tirion.jpg?v=4';
 
   /* 5 curated nocturnal celestial themes for TIRION body & typography.
      Theme 0 is crisp Moonlit Silver (Start state). */
@@ -348,44 +348,67 @@
       float alpha = clamp(smoothstep(0.025, 0.10, ink) * pow(ink, 0.80), 0.0, 1.0);
       col = mix(col, emblemCol, alpha);
 
-      /* 4. Independent dynamic-color owl eyes (measured sub-pixel UV centers on 1180x590 artwork) */
+      /* 4. Sharp predatory lock-on owl eyes with independent dynamic gemstone color */
       vec2 eyeRad = vec2(0.0086, 0.0172);
       vec2 dL = (suv - vec2(0.2746, 0.2356)) / eyeRad;
       vec2 dR = (suv - vec2(0.3013, 0.2353)) / eyeRad;
       float rL = length(dL);
       float rR = length(dR);
       float rEye = min(rL, rR);
+      float sideSign = rL < rR ? -1.0 : 1.0;
       vec2 dEye = rL < rR ? dL : dR;
 
-      if (rEye < 2.1) {
-        float eyePulse = 0.92 + 0.08 * sin(uTime * 1.9);
+      if (rEye < 2.15) {
+        /* Predatory focus rhythm: subtle pupil lock-on constriction + rare dignified blink every ~7.5s */
+        float focusLock = 0.5 + 0.5 * sin(uTime * 0.85);
+        float eyePulse = 0.90 + 0.10 * focusLock;
+        float bCyc = mod(uTime, 7.5);
+        float blink = smoothstep(7.28, 7.37, bCyc) * (1.0 - smoothstep(7.37, 7.46, bCyc)) * uMotion;
 
-        /* Subtle soft colored glow aura around both sockets (restrained, never blinding) */
-        float softHalo = exp(-rEye * rEye * 1.25) * 0.32 * eyePulse;
+        /* Subtle gaze tracking (slight downward watchtower lock + gentle scan & pointer follow) */
+        vec2 gaze = clamp(
+          uTilt * vec2(0.18, 0.12) + vec2(sin(uTime * 0.48) * 0.08 * uMotion, 0.045),
+          vec2(-0.20, -0.14),
+          vec2(0.20, 0.16)
+        );
+        vec2 pOff = dEye - gaze;
+        float rPupil = length(pOff);
+
+        /* Subtle soft colored glow aura around both sockets (restrained, sharp focus) */
+        float softHalo = exp(-rEye * rEye * 1.35) * 0.30 * eyePulse * (1.0 - blink * 0.7);
         col += uEyeIris * softHalo;
 
-        /* Fierce V-shaped brow & outer rim mask so colored iris sits naturally inside real owl eyelids */
-        float eyeDisc = smoothstep(1.04, 0.84, rEye);
-        float browCut = 1.0 - smoothstep(-0.34, -0.62, dEye.y) * smoothstep(0.45, 0.80, ink);
-        float irisArea = eyeDisc * browCut;
+        /* Fierce inward-angled raptor hunting brow + subtle lower-lid squint */
+        float browY = -0.34 - sideSign * dEye.x * 0.25 + blink * 1.15;
+        float upperHood = smoothstep(browY - 0.08, browY + 0.09, dEye.y);
+        float lowerSquint = 1.0 - smoothstep(0.68, 0.88, dEye.y - blink * 0.25);
+        float eyeDisc = smoothstep(1.03, 0.85, rEye);
+        float browInk = 1.0 - smoothstep(-0.28, -0.58, dEye.y) * smoothstep(0.50, 0.82, ink);
+        float irisArea = eyeDisc * upperHood * lowerSquint * browInk;
 
         if (irisArea > 0.001) {
-          /* Radial iris fibers + rich inner luminous ring + dark outer limbal ring */
-          float ang = atan(dEye.y, dEye.x);
-          float fibers = 0.88 + 0.12 * sin(ang * 14.0 + rEye * 4.0);
-          float innerBright = smoothstep(0.95, 0.48, rEye);
-          float limbalDark = smoothstep(0.76, 1.00, rEye);
+          /* Fierce radial predator iris fibers + blazing inner focus ring + dark outer limbal rim */
+          float ang = atan(pOff.y, pOff.x);
+          float fibers = 0.82 + 0.18 * sin(ang * 18.0 + rPupil * 5.0);
+          float pupilR = mix(0.41, 0.30, focusLock); /* Constricts sharply when locking onto prey */
+          float innerRing = exp(-pow((rPupil - (pupilR + 0.14)) / 0.16, 2.0));
+          float limbalDark = smoothstep(0.72, 0.98, rEye);
 
-          vec3 irisCol = mix(uEyeIris * 0.82, uEyeGlow * 1.08, innerBright * 0.65) * fibers * eyePulse;
-          irisCol *= (1.0 - limbalDark * 0.65);
+          vec3 irisCol = mix(uEyeIris * 0.78, uEyeGlow * 1.18, innerRing * 0.78) * fibers * eyePulse;
+          irisCol *= (1.0 - limbalDark * 0.72);
 
-          /* Sharp glossy pitch-black round pupil in center */
-          float pupilMask = smoothstep(0.50, 0.37, rEye);
-          vec3 eyeFinal = mix(irisCol, vec3(0.02, 0.03, 0.05), pupilMask * 0.96);
+          /* Realistic cast shadow from the hooded raptor brow over the upper edge of the iris */
+          float hoodShadow = smoothstep(browY + 0.04, browY + 0.32, dEye.y);
+          irisCol *= (0.48 + 0.52 * hoodShadow);
 
-          /* Crisp pinpoint specular catchlight in upper-left of each eye */
-          float catchDot = smoothstep(0.24, 0.05, length(dEye - vec2(-0.24, -0.22)));
-          eyeFinal += vec3(1.0, 0.99, 0.96) * catchDot * 0.92;
+          /* Razor-sharp pitch-black constricted predator pupil */
+          float pupilMask = smoothstep(pupilR + 0.07, pupilR - 0.04, rPupil);
+          vec3 eyeFinal = mix(irisCol, vec3(0.012, 0.016, 0.025), pupilMask * 0.98);
+
+          /* Crisp primary glassy catchlight + subtle lower crescent reflection */
+          float catch1 = smoothstep(0.21, 0.04, length(pOff - vec2(-0.20, -0.18)));
+          float catch2 = smoothstep(0.14, 0.03, length(pOff - vec2(0.22, 0.26))) * 0.38;
+          eyeFinal += vec3(1.0, 0.99, 0.96) * (catch1 * 0.95 + catch2) * hoodShadow;
 
           col = mix(col, eyeFinal, irisArea);
         }
