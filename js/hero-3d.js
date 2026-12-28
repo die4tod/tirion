@@ -102,7 +102,8 @@
     void main() {
       vec3 p = aPos;
       if (uIsGlow > 0.5) {
-        p += aNorm * (uIsEye > 0.5 ? 0.006 : 0.032);
+        float inflate = uIsEye > 0.5 ? (uIsGlow > 1.5 ? 0.072 : 0.024) : 0.032;
+        p += aNorm * inflate;
       }
       vec4 wp = uModel * vec4(p, 1.0);
       vec3 wn = normalize(mat3(uModel) * aNorm);
@@ -175,28 +176,41 @@
       float NdotV = max(abs(dot(N, V)), 0.0);
       float fresnel = pow(1.0 - NdotV, 2.7);
 
-      /* Pass 3: Soft electric outer silhouette aura (additive) */
+      /* Pass 3: Soft electric outer silhouette aura + radiant eye bloom (additive) */
       if (uIsGlow > 0.5) {
-        float rimGlow = uIsEye > 0.5
-          ? (0.28 + 0.35 * pow(1.0 - NdotV, 1.6))
-          : pow(1.0 - NdotV, 2.5) * 0.56;
-        vec3 glowCol = mix(uColB, uColA, uIsEye > 0.5 ? 0.85 : 0.58) * rimGlow;
+        if (uIsEye > 0.5) {
+          float pulse = 0.90 + 0.10 * sin(uTime * 2.2);
+          if (uIsGlow > 1.5) {
+            float halo = pow(NdotV, 2.2) * 0.78 * pulse;
+            vec3 glowCol = mix(uColB, uColA, 0.80) * 1.35;
+            gl_FragColor = vec4(glowCol, halo);
+          } else {
+            float flare = pow(NdotV, 1.35) * 0.95 * pulse;
+            vec3 glowCol = mix(uColA * 1.4, vec3(1.0), 0.55);
+            gl_FragColor = vec4(glowCol, flare);
+          }
+          return;
+        }
+        float rimGlow = pow(1.0 - NdotV, 2.5) * 0.56;
+        vec3 glowCol = mix(uColB, uColA, 0.58) * rimGlow;
         gl_FragColor = vec4(glowCol, rimGlow);
         return;
       }
 
-      /* Sculpted emblem inlaid crystal eyes (matches active theme color, zero palette change) */
+      /* Sculpted emblem inlaid luminous crystal eyes (matches active theme color, zero palette change) */
       if (uIsEye > 0.5) {
-        float core = pow(NdotV, 1.25);
+        float pulse = 0.92 + 0.08 * sin(uTime * 2.2);
+        float core = pow(NdotV, 0.65);
         vec3 Leye = normalize(vec3(-0.35, 0.85, 0.90));
-        float glint = pow(max(dot(N, normalize(Leye + V)), 0.0), 72.0);
-        vec3 eyeCol = mix(uColB * 0.95, uColA * 1.45, 0.40 + 0.60 * core);
-        eyeCol = mix(eyeCol, uColC * 1.65, pow(core, 1.8) * 0.85) + uColC * glint * 1.25;
+        float glint = pow(max(dot(N, normalize(Leye + V)), 0.0), 36.0);
+        vec3 irisCol = mix(uColB * 1.25, uColA * 1.85, core);
+        vec3 eyeCol = mix(irisCol, vec3(1.0), pow(core, 1.45) * 0.92) * pulse;
+        eyeCol += vec3(1.0) * glint * 1.25;
         float alpha = 1.0;
         if (uIsMirror > 0.5) {
-          float fade = exp(-vFloorDist * 2.05) * 0.48;
+          float fade = exp(-vFloorDist * 2.05) * 0.62;
           eyeCol *= fade;
-          alpha = clamp(fade * 1.25, 0.0, 0.58);
+          alpha = clamp(fade * 1.4, 0.0, 0.72);
         }
         gl_FragColor = vec4(eyeCol, alpha);
         return;
@@ -526,7 +540,7 @@
   function buildEmblemEyesMesh(spine, frames) {
     /* 2 sleek almond crystal eyes set symmetrically along the upper brow temples */
     const N = spine.length;
-    const uEye = 0.040;
+    const uEye = 0.052;
     const iEye = Math.round(uEye * (N - 1));
     const c = spine[iEye];
     const T = frames.tangents[iEye];
@@ -540,20 +554,26 @@
     const idx = [];
 
     function addEye(sideSign) {
-      const ang = sideSign * (58 * Math.PI / 180);
+      /* Set right on the dark obsidian temple cheek for maximum luminous contrast */
+      const ang = sideSign * (86 * Math.PI / 180);
       const surf = surfacePoint(c, Nf, Bf, pr, ang);
       const outDir = norm3([surf[0] - c[0], surf[1] - c[1], surf[2] - c[2]]);
       const ec = [
-        surf[0] - outDir[0] * 0.002,
-        surf[1] - outDir[1] * 0.002,
-        surf[2] - outDir[2] * 0.002
+        surf[0] + outDir[0] * 0.005,
+        surf[1] + outDir[1] * 0.005,
+        surf[2] + outDir[2] * 0.005
       ];
-      const eX = T;
+      /* Sleek almond slanted ~12 deg toward snout for fierce sculpted gaze */
       const eZ = outDir;
+      const eX0 = T;
+      const eY0 = norm3(cross3(eZ, eX0));
+      const sl = sideSign * 0.20;
+      const cs = Math.cos(sl), sn = Math.sin(sl);
+      const eX = norm3([eX0[0] * cs + eY0[0] * sn, eX0[1] * cs + eY0[1] * sn, eX0[2] * cs + eY0[2] * sn]);
       const eY = norm3(cross3(eZ, eX));
-      const rX = 0.034;
-      const rY = 0.0135;
-      const rZ = 0.0155;
+      const rX = 0.052;
+      const rY = 0.022;
+      const rZ = 0.024;
 
       const rings = 10;
       const segs = 16;
@@ -775,7 +795,7 @@
     gl.uniform1f(uIsEye, 1.0);
     gl.drawElements(gl.TRIANGLES, eyeMesh.count, gl.UNSIGNED_SHORT, 0);
 
-    /* Pass 3: Soft electric silhouette rim aura + subtle eye gleam (additive) */
+    /* Pass 3: Soft electric silhouette rim aura + 2-layer radiant eye bloom (additive) */
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.uniform1f(uIsMirror, 0.0);
     gl.uniform1f(uIsGlow, 1.0);
@@ -785,6 +805,8 @@
     gl.drawElements(gl.TRIANGLES, ribbonMesh.count, gl.UNSIGNED_SHORT, 0);
     bindMesh(eyeMesh);
     gl.uniform1f(uIsEye, 1.0);
+    gl.drawElements(gl.TRIANGLES, eyeMesh.count, gl.UNSIGNED_SHORT, 0);
+    gl.uniform1f(uIsGlow, 2.0);
     gl.drawElements(gl.TRIANGLES, eyeMesh.count, gl.UNSIGNED_SHORT, 0);
     gl.depthMask(true);
   }
